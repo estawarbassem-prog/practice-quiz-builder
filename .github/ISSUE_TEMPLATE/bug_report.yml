@@ -1,0 +1,38 @@
+name: Bug report / الإبلاغ عن خطأ
+description: Something is broken or looks wrong. شيء لا يعمل أو يظهر بشكل خاطئ.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / ماذا حدث؟
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / خطوات إعادة المشكلة
+      placeholder: |
+        1. Open the Library
+        2. Start the demo exam
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Interface language / لغة الواجهة
+      options: [English, العربية]
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device / المتصفح والجهاز
+      placeholder: Chrome 130 on Android 14
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or console errors / لقطات أو أخطاء من الكونسول
+      description: Never paste an API key.
