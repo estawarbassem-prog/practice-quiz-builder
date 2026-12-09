@@ -4,7 +4,7 @@
 
 **Turn notes, slides and past papers into practice exams. Then drill what you miss until it sticks.**
 
-[Use it online](https://estawarbassem-prog.github.io/practice-quiz-builder/) · [Run it locally](#run-it-locally) · [What's inside](#whats-inside) · [Privacy & limits](#privacy--limitations) · [العربية](#العربية)
+[Use it online](https://estawarbassem-prog.github.io/practice-quiz-builder/) · [Run it locally](#run-it-locally) · [What's inside](#whats-inside) · [Privacy & limits](#privacy--limitations) · [Architecture](#architecture) · [Contributing](#contributing) · [العربية](#العربية)
 
 No sign-up. No build step. No backend. Your exams stay in your browser, and you choose the AI provider. English and Arabic (right-to-left) throughout, light and dark, phone to desktop. MIT licensed.
 
@@ -47,64 +47,40 @@ Open <http://localhost:8000>. Any static file host works the same way.
 - **Provider support:** availability, pricing, model IDs and browser/CORS support depend on the provider. Claude may need a configured proxy. No live provider calls are part of the demo.
 - **Voice and install:** speech recognition, read-aloud voices and PWA installation depend on browser and device support.
 
-## Project map
+## Architecture
+
+QuizForge is a static site: plain HTML, CSS and JavaScript served as-is. There is no build step, no backend and no runtime dependency.
 
 ```text
-index.html       App shell and navigation
-style.css        QuizForge Studio identity, dark mode and responsive layouts
-i18n.js          English and Arabic interface strings
-app.js           Imports, generation, library, exams and review
-polish.js        Presentation-only import disclosures and step semantics
-questions.json   Included 16-question demo bank
-sw.js            Versioned offline app-shell cache
-manifest.json    Installable-app metadata
-docs/            Question-bank format and feature screenshots
-CHANGELOG.md     Release history
-```
-
-There is no package install or build step. For imported or generated banks, see the [question-bank format](docs/question-bank-format.md).
-
-### Development checks
-
-```bash
-node --check app.js
-node --check i18n.js
-node --check sw.js
-```
-
-Before submitting a change, try both languages, both themes and a phone-sized viewport. Check upload/paste, the demo exam, library and stats. Bump the cache version in `sw.js` when changing the app shell so existing installations receive the update.
-
-### Optional hosting
-
-Serve these static files with a host of your choice. GitHub Pages can serve the repository root, but must be enabled separately in the repository settings. This visual refresh does not enable hosting or change deployment settings.
-
-## Project map
-
-```text
-index.html       App shell: studio header, navigation, footer
-style.css        QuizForge Studio theme: light, dark, responsive, RTL-safe
-i18n.js          English and Arabic interface strings
-app.js           Imports, generation, library, exams and review
-polish.js        Presentation-only import disclosures and step semantics
-questions.json   Included 16-question demo bank
-sw.js            Versioned offline app-shell cache
+index.html       App shell: header, navigation, the #app mount point, footer
+style.css        Theme (light, dark, RTL-safe) and responsive layouts
+i18n.js          English and Arabic strings (STRINGS.en / STRINGS.ar) and t('key')
+app.js           The whole app, in one IIFE (see below)
+polish.js        Presentation-only tweaks to the import screen
+questions.json   Built-in 16-question demo bank
+sw.js            Service worker: offline app-shell cache, bump CACHE_VERSION on shell changes
 manifest.json    Installable-app metadata
 icon.svg         App icon
-docs/            Question-bank format and earlier feature screenshots
+scripts/check.js Dependency-free lint and consistency check (also run by CI)
+docs/            Question-bank format and screenshots
 CHANGELOG.md     Release history
 ```
 
-There is no package install or build step. For imported or generated banks, see the [question-bank format](docs/question-bank-format.md).
+**Load order.** `index.html` loads `i18n.js`, then `app.js`, then `polish.js`. `i18n.js` exposes `t()` and the language toggle; `app.js` renders every screen into `#app`.
 
-### Development checks
+**Where things live in `app.js`.** The file header lists the sections in order. In short:
 
-```bash
-node --check app.js
-node --check i18n.js
-node --check sw.js
-```
+- **Data and validation:** `validate()` checks a question bank (see [question-bank format](docs/question-bank-format.md)). The bundled demo bank is `questions.json`.
+- **Quiz engine:** `startQuiz()`, `renderQuestion()` and `showResults()` run an exam: timers, strict mode, shuffle, retry-wrong-only, text-to-speech.
+- **Question types:** multiple choice, true/false, fill-in, essay, matching, ordering and coding each have their own render and grade code.
+- **Review and progress:** `recordAttempt()` stores attempts; spaced review (1, 3 and 7 days), flashcards, mistake exams and `renderStats()` (streaks, heatmap, trend, CSV export) build on it.
+- **Library:** `loadLibrary()`, `saveLibrary()` and `renderLibrary()` handle saved exams, import, backup and share-by-link.
+- **AI features:** `callProvider()` talks to the provider the user picked with their own key (generation, translation, summaries, chat). It is the only code that makes network calls with user content.
+- **UI strings:** never hard-code text. Add the key to both languages in `i18n.js`.
 
-Before submitting a change, try both languages, both themes and a phone-sized viewport. Check upload/paste, the demo exam, library and progress. Bump the cache version in `sw.js` when the app shell changes so installed copies update.
+**Where data lives.** Everything stays in the browser's `localStorage`: `qf-library` (exams), `qf-stats` (attempt history), `qf-review` (spaced review state), `qf-byok` (provider settings and key), `qf-chat`, `qf-wizard` and `qf-lang`.
+
+New here? Read [CONTRIBUTING.md](CONTRIBUTING.md) ([بالعربية](CONTRIBUTING.md#المساهمة-في-quizforge)) for setup, how to run it locally, code style and how to send a pull request.
 
 ### Hosting
 
@@ -112,7 +88,9 @@ QuizForge is plain static files. The live copy is served by GitHub Pages from th
 
 ## Contributing
 
-Keep changes dependency-light and accessible. Add English and Arabic strings together, preserve translation placeholders, and check right-to-left layouts. Questions should include a topic, a checked answer and a useful explanation.
+Contributions are welcome in English and Arabic. Read [CONTRIBUTING.md](CONTRIBUTING.md), pick a [good first issue](https://github.com/estawarbassem-prog/practice-quiz-builder/labels/good%20first%20issue), and open a pull request. CI checks every pull request. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Keep changes dependency-light and accessible. Add English and Arabic strings together, preserve translation placeholders, and check right-to-left layouts.
 
 See the [changelog](CHANGELOG.md) for project history and [LICENSE](LICENSE) for the MIT license.
 
@@ -131,5 +109,8 @@ See the [changelog](CHANGELOG.md) for project history and [LICENSE](LICENSE) for
 **خصوصيتك:** تُحفظ الامتحانات والإعدادات في متصفحك على جهازك. عند استخدام ميزات الذكاء الاصطناعي، تُرسل المادة والمفتاح إلى المزود أو الوكيل الذي تختاره. قد يستهلك التوليد رصيدًا مدفوعًا عند المزود، والمفتاح مسؤوليتك. راجع الإجابات الناتجة مع مادتك، وصدّر نسخة احتياطية قبل مسح بيانات المتصفح.
 
 للتشغيل محليًا: `python3 -m http.server 8000` داخل مجلد المشروع، ثم افتح `http://localhost:8000`.
+
+
+**للمساهمة:** اقرأ [CONTRIBUTING.md](CONTRIBUTING.md#المساهمة-في-quizforge) (بالعربية والإنجليزية)، واختر مهمة من [good first issue](https://github.com/estawarbassem-prog/practice-quiz-builder/labels/good%20first%20issue)، وأرسل Pull Request.
 
 </div>
