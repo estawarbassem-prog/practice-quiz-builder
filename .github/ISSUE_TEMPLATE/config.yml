@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea / سؤال أو فكرة
+    url: https://github.com/estawarbassem-prog/practice-quiz-builder/issues/new?template=feature_request.yml
+    about: Use the feature request form for ideas. استخدم نموذج اقتراح ميزة للأفكار.
