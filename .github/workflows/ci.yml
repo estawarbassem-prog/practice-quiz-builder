@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint and build check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Lint (syntax, JSON, question bank, English/Arabic strings)
+        run: node scripts/check.js
+      - name: Build check (serve the site and fetch every shell file)
+        run: |
+          python3 -m http.server 8000 >/dev/null 2>&1 &
+          sleep 2
+          for f in "" index.html app.js polish.js i18n.js style.css questions.json manifest.json sw.js icon.svg; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8000/$f")
+            echo "$code /$f"
+            [ "$code" = "200" ] || exit 1
+          done
