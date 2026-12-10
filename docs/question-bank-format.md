@@ -22,6 +22,10 @@ Generated and imported exams use the same JSON format.
 
 Rules: `options` needs at least 2 entries (4 for multiple choice, 2 — `"True"` / `"False"` — for True/False), and `answer` is the **0-based** index of the correct option (so `1` means the second option). `code`, `topic`, `difficulty` and `explanation` are optional — but `explanation` is the part that actually teaches, and `topic` powers the topic cards. Questions with no `"type"` are treated as multiple choice (or True/False when they have exactly 2 options), so older banks keep working unchanged.
 
+## CSV and XLSX import
+
+For five example questions, download the [sample CSV](./sample-questions.csv). The importer accepts the columns `type`, `question`, `options`, `correct`, `explanation` and `topic`. Separate multiple-choice options and accepted fill-in answers with semicolons; `correct` can be a letter, a 1-based number or the exact option text for multiple-choice questions.
+
 ## Essay and fill-in
 
 Set `"type"` on the question:
