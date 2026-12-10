@@ -1,0 +1,6 @@
+type,question,options,correct,explanation,topic
+mcq,What is 2 + 2?,"3;4;5;6",B,"Add two and two to get four.",Arithmetic
+mcq,Which planet is known as the Red Planet?,"Earth;Mars;Jupiter;Venus",B,"Mars looks reddish because iron minerals on its surface have oxidized.",Astronomy
+tf,Water freezes at 0 degrees Celsius at standard atmospheric pressure.,,True,"At standard atmospheric pressure, pure water freezes at 0 degrees Celsius.",Science
+fill,Photosynthesis takes place in the ____ of a plant cell.,,chloroplast,"Chloroplasts contain chlorophyll, which captures light energy.",Biology
+mcq,Which number is even?,"3;7;10;15",C,"Ten is divisible by two with no remainder.",Arithmetic
